@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Blank Project (fork)</title><meta name="title" content="Blank Project (fork)"><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navrose Stitching Point - Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: sans-serif; background-color: #f3f4f6; }
+        .dashboard-container { display: flex; min-height: 100vh; }
+        .sidebar { width: 250px; background-color: #1f2937; color: white; padding: 20px; display: flex; flex-direction: column; }
+        .sidebar-logo { text-align: center; margin-bottom: 30px; }
+        .sidebar-logo img { width: 80px; height: auto; }
+        .nav-link { padding: 12px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: background-color 0.2s; }
+        .nav-link:hover { background-color: #374151; }
+        .nav-link.active { background-color: #3b82f6; }
+        .main-content { flex-grow: 1; padding: 20px; }
+        .header { background-color: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .header h1 { font-size: 1.5rem; font-weight: bold; }
+        .page-content { display: none; }
+        .page-content.active { display: block; }
+        .card { background-color: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1); }
+        .card h2 { font-size: 1.25rem; font-weight: bold; margin-bottom: 15px; }
+        .stat-card { padding: 20px; border-radius: 12px; text-align: center; color: white; cursor: pointer; transition: transform 0.2s; }
+        .stat-card:hover { transform: translateY(-5px); }
+        .stat-card .value { font-size: 2rem; font-weight: bold; }
+        .stat-card .label { font-size: 1rem; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .nav-tabs { display: flex; margin-bottom: 20px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .nav-tab { padding: 12px 20px; cursor: pointer; border-bottom: 2px solid transparent; transition: border-color 0.2s; }
+        .nav-tab.active { border-color: #3b82f6; font-weight: bold; }
+        
+        .modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background-color: white; padding: 20px; border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+            width: 90%; max-width: 600px;
+            position: relative;
+        }
+        .modal-close-btn {
+            position: absolute; top: 10px; right: 10px;
+            font-size: 1.5rem; cursor: pointer;
+        }
+        .modal-content input, .modal-content textarea {
+            border: 1px solid #d1d5db; padding: 8px; border-radius: 6px; width: 100%; box-sizing: border-box;
+        }
+        .modal-content button {
+            background-color: #3b82f6; color: white; padding: 10px; border-radius: 8px; width: 100%;
+        }
+        .search-bar-container {
+            display: flex; gap: 10px; margin-bottom: 15px;
+        }
+        .search-bar-container input {
+            flex-grow: 1;
+        }
+        .inner-table {
+            background-color: #f9fafb;
+            margin-top: 10px;
+        }
+        .inner-table td {
+            padding: 8px;
+        }
+    </style>
+
+
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <div class="sidebar-logo">
+                <img src="https://via.placeholder.com/80" alt="Logo">
+                <div class="text-xl font-bold mt-2">Navrose Stitching Point</div>
+            </div>
+            <div class="nav-link active" data-tab="dashboard">
+                <i class="fas fa-home mr-2"></i> Dashboard
+            </div>
+            <div class="nav-link" data-tab="orders">
+                <i class="fas fa-list-alt mr-2"></i> Orders
+            </div>
+            <div class="nav-link" data-tab="booking">
+                <i class="fas fa-plus-circle mr-2"></i> New Booking
+            </div>
+            <div class="nav-link" data-tab="payments">
+                <i class="fas fa-receipt mr-2"></i> Payments
+            </div>
+            <div class="nav-link" data-tab="customer-profiles">
+                <i class="fas fa-users mr-2"></i> Customer Profiles
+            </div>
+            <div class="nav-link" data-tab="messages">
+                <i class="fas fa-comment-dots mr-2"></i> Messages
+            </div>
+            <div class="nav-link" data-tab="appointments">
+                <i class="fas fa-calendar-alt mr-2"></i> Appointments
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <h1 id="page-title">Dashboard</h1>
+                <div class="profile">
+                    <button class="bg-gray-200 text-gray-800 py-2 px-4 rounded-full">
+                        <i class="fas fa-user-circle mr-1"></i> Tailor
+                    </button>
+                </div>
+            </div>
+
+            <div id="dashboard" class="page-content active">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="stat-card bg-blue-500" onclick="filterByStatus('all')">
+                        <div class="value" id="total-orders-stat">0</div>
+                        <div class="label">Total Orders</div>
+                    </div>
+                    <div class="stat-card bg-green-500" onclick="filterByStatus('Completed')">
+                        <div class="value" id="completed-orders-stat">0</div>
+                        <div class="label">Completed Orders</div>
+                    </div>
+                    <div class="stat-card bg-red-500" onclick="filterByStatus('Pending')">
+                        <div class="value" id="pending-orders-stat">0</div>
+                        <div class="label">Pending Orders</div>
+                    </div>
+                    <div class="stat-card bg-yellow-500" onclick="renderPayments()">
+                        <div class="value" id="total-income-stat">₹0</div>
+                        <div class="label">Total Income</div>
+                    </div>
+                    <div class="stat-card bg-purple-500" onclick="renderMessages()">
+                        <div class="value" id="new-messages-stat">0</div>
+                        <div class="label">New Messages</div>
+                    </div>
+                    <div class="stat-card bg-orange-500" onclick="renderAppointments()">
+                        <div class="value" id="pending-appointments-stat">0</div>
+                        <div class="label">Pending Appointments</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="orders" class="page-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4">All Orders</h2>
+                    <div class="search-bar-container">
+                        <input type="text" id="order-search" placeholder="Search by name or mobile number..." onkeyup="filterOrders()">
+                    </div>
+                    <div id="orders-table-container"></div>
+                </div>
+            </div>
+
+            <div id="booking" class="page-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4">New Booking</h2>
+                    <form id="booking-form" class="space-y-4">
+                        <input type="text" id="customerName" placeholder="Customer Name" required="">
+                        <input type="tel" id="customerMobile" placeholder="Customer Mobile" required="">
+                        <input type="text" id="customerAddress" placeholder="Customer Address">
+                        <div id="items-container" class="space-y-2">
+                            <div class="item flex gap-2">
+                                <input type="text" class="item-name" placeholder="Item Name" required="">
+                                <input type="number" class="item-amount" placeholder="Amount" step="0.01" required="">
+                                <button type="button" class="remove-item-btn bg-red-500 text-white px-2 rounded-md"><i class="fas fa-minus"></i></button>
+                            </div>
+                        </div>
+                        <button type="button" id="add-item-btn" class="bg-gray-200 text-gray-700 w-full py-2 rounded-md"><i class="fas fa-plus"></i> Add Item</button>
+                        <input type="date" id="deliveryDate" required="">
+                        <textarea id="description" placeholder="Description (e.g., fabric type)"></textarea>
+                        <textarea id="measurements" placeholder="Measurements... (Neck, Chest, Waist etc.)"></textarea>
+                        <input type="number" id="totalCharges" placeholder="Total Charges" step="0.01" required="">
+                        <input type="number" id="receivedPayment" placeholder="Received Payment" step="0.01" value="0">
+                        <button type="submit" class="bg-blue-500 text-white w-full py-2 rounded-md">Create Booking</button>
+                    </form>
+                    <div id="booking-status" class="mt-4"></div>
+                </div>
+            </div>
+
+            <div id="payments" class="page-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4">Record New Payment</h2>
+                    <form id="payment-form" class="space-y-4">
+                        <input type="text" id="payment-booking-id" placeholder="Order ID" required="">
+                        <input type="number" id="payment-amount" placeholder="Payment Amount" step="0.01" required="">
+                        <button type="submit" class="bg-green-500 text-white w-full py-2 rounded-md">Record Payment</button>
+                    </form>
+                    <div id="payment-status" class="mt-4"></div>
+                    <h2 class="text-xl font-bold mt-8 mb-4">All Payments</h2>
+                    <div id="payments-table-container"></div>
+                </div>
+            </div>
+
+            <div id="customer-profiles" class="page-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4">Customer Profiles</h2>
+                    <div class="search-bar-container">
+                        <input type="text" id="customer-search" placeholder="Search by name or mobile number..." onkeyup="filterCustomers()">
+                    </div>
+                    <div id="customer-profiles-container"></div>
+                </div>
+            </div>
+
+            <div id="messages" class="page-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4">Messages from Clients</h2>
+                    <div id="messages-container">
+                        <p class="text-center text-gray-500">Loading messages...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="appointments" class="page-content">
+                <div class="card">
+                    <h2 class="text-xl font-bold mb-4">Appointment Requests</h2>
+                    <div id="appointments-container">
+                        <p class="text-center text-gray-500">Loading appointments...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="edit-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close-btn" onclick="closeModal('edit-modal')">×</span>
+            <h2 class="text-xl font-bold mb-4">Edit Order</h2>
+            <form id="edit-form" class="space-y-4">
+                <input type="hidden" id="edit-order-id">
+                <input type="text" id="edit-customerName" placeholder="Customer Name" required="">
+                <input type="tel" id="edit-customerMobile" placeholder="Customer Mobile" required="">
+                <input type="text" id="edit-customerAddress" placeholder="Customer Address">
+                <div id="edit-items-container" class="space-y-2"></div>
+                <button type="button" id="edit-add-item-btn" class="bg-gray-200 text-gray-700 w-full py-2 rounded-md"><i class="fas fa-plus"></i> Add Item</button>
+                <input type="date" id="edit-deliveryDate" required="">
+                <textarea id="edit-description" placeholder="Description"></textarea>
+                <textarea id="edit-measurements" placeholder="Measurements"></textarea>
+                <input type="number" id="edit-totalCharges" placeholder="Total Charges" step="0.01" required="">
+                <label for="edit-isComplete" class="block text-gray-700 font-bold">Status:</label>
+                <select id="edit-isComplete" required="" class="w-full p-2 border rounded">
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                <button type="submit" class="bg-blue-500 text-white w-full py-2 rounded-md">Update Order</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="record-payment-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close-btn" onclick="closeModal('record-payment-modal')">×</span>
+            <h2 class="text-xl font-bold mb-4">Record Payment</h2>
+            <form id="record-payment-form" class="space-y-4">
+                <input type="hidden" id="record-order-id">
+                <p>Order ID: <span id="record-order-display-id" class="font-bold"></span></p>
+                <p>Due Amount: <span id="record-due-amount" class="font-bold"></span></p>
+                <input type="number" id="record-payment-amount" placeholder="Payment Amount" step="0.01" required="">
+                <button type="submit" class="bg-green-500 text-white w-full py-2 rounded-md">Record Payment</button>
+            </form>
+        </div>
+    </div>
+    
+    <div id="ledger-modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <span class="modal-close-btn" onclick="closeModal('ledger-modal')">×</span>
+            <h2 class="text-xl font-bold mb-4">Customer Ledger</h2>
+            <p><strong>Name:</strong> <span id="ledger-customer-name"></span></p>
+            <p><strong>Mobile:</strong> <span id="ledger-customer-mobile"></span></p>
+            <div id="ledger-content-container" class="mt-4"></div>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDSY4IQPsBKVF8Zx1wQQxhtwrhrtWSyB64",
+            authDomain: "tailor-manager-b630c.firebaseapp.com",
+            databaseURL: "https://tailor-manager-b630c-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "tailor-manager-b630c",
+            storageBucket: "tailor-manager-b630c.firebasestorage.app",
+            messagingSenderId: "175667998044",
+            appId: "1:175667998044:web:042f6c6abb00f89a036599"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        let allOrders = [];
+        let allPayments = [];
+        let allCustomers = [];
+
+        const navLinks = document.querySelectorAll('.nav-link');
+        const pages = document.querySelectorAll('.page-content');
+        const pageTitle = document.getElementById('page-title');
+
+        const tabs = {
+            'dashboard': renderDashboard,
+            'orders': renderOrdersTable,
+            'booking': renderBookingForm,
+            'payments': renderPayments,
+            'customer-profiles': renderCustomerProfiles,
+            'messages': renderMessages,
+            'appointments': renderAppointments,
+        };
+
+        navLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                navLinks.forEach(nav => nav.classList.remove('active'));
+                link.classList.add('active');
+                
+                const targetTab = link.getAttribute('data-tab');
+                pages.forEach(page => {
+                    page.classList.remove('active');
+                    if (page.id === targetTab) {
+                        page.classList.add('active');
+                        pageTitle.textContent = link.textContent.trim();
+                        if (tabs[targetTab]) {
+                            tabs[targetTab]();
+                        }
+                    }
+                });
+            });
+        });
+
+        async function fetchData(collectionName, query = null) {
+            let snapshot;
+            if (query) {
+                snapshot = await db.collection(collectionName).where(query.field, query.operator, query.value).get();
+            } else {
+                snapshot = await db.collection(collectionName).get();
+            }
+            return snapshot.docs.map(doc => ({ id: doc.id, data: doc.data() }));
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).style.display = 'none';
+        }
+
+        async function renderDashboard() {
+            try {
+                allOrders = await fetchData('Bookings');
+                allPayments = await fetchData('Payments');
+                
+                const completedOrders = allOrders.filter(order => order.data.isComplete === 'Completed').length;
+                const pendingOrders = allOrders.length - completedOrders;
+
+                const totalIncome = allPayments.reduce((sum, payment) => sum + (parseFloat(payment.data.amount) || 0), 0);
+                const initialPayments = allOrders.reduce((sum, order) => sum + (parseFloat(order.data.receivedPayment) || 0), 0);
+                const overallIncome = totalIncome + initialPayments;
+                
+                const messages = await fetchData('Messages');
+                const appointments = await fetchData('Appointments');
+
+                document.getElementById('total-orders-stat').textContent = allOrders.length;
+                document.getElementById('completed-orders-stat').textContent = completedOrders;
+                document.getElementById('pending-orders-stat').textContent = pendingOrders;
+                document.getElementById('total-income-stat').textContent = `₹${overallIncome.toFixed(2)}`;
+                document.getElementById('new-messages-stat').textContent = messages.length;
+                document.getElementById('pending-appointments-stat').textContent = appointments.length;
+
+            } catch (error) {
+                console.error("Error fetching dashboard data: ", error);
+            }
+        }
+
+        function filterByStatus(status) {
+            const ordersLink = document.querySelector('.nav-link[data-tab="orders"]');
+            navLinks.forEach(nav => nav.classList.remove('active'));
+            ordersLink.classList.add('active');
+
+            pages.forEach(page => {
+                page.classList.remove('active');
+                if (page.id === 'orders') {
+                    page.classList.add('active');
+                }
+            });
+
+            if (status === 'all') {
+                pageTitle.textContent = 'All Orders';
+                displayOrders(allOrders);
+            } else {
+                pageTitle.textContent = `Orders (${status})`;
+                const filtered = allOrders.filter(order => order.data.isComplete === status);
+                displayOrders(filtered);
+            }
+        }
+
+        async function renderOrdersTable() {
+            const container = document.getElementById('orders-table-container');
+            container.innerHTML = `<p class="text-center text-gray-500">Loading orders...</p>`;
+            try {
+                allOrders = await fetchData('Bookings');
+                pageTitle.textContent = 'All Orders';
+                displayOrders(allOrders);
+            } catch (error) {
+                container.innerHTML = `<p class="text-red-600 text-center">Error loading orders.</p>`;
+                console.error("Error fetching orders: ", error);
+            }
+        }
+
+        function displayOrders(orders) {
+            const container = document.getElementById('orders-table-container');
+            if (orders.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-500">No orders found.</p>`;
+                return;
+            }
+            let totalChargesSum = 0;
+            let totalPaidSum = 0;
+            let totalDueSum = 0;
+
+            let html = `<table class="min-w-full">
+                            <thead>
+                                <tr>
+                                    <th></th>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Mobile</th>
+                                    <th>Date</th>
+                                    <th>Total</th>
+                                    <th>Paid</th>
+                                    <th>Due</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+            orders.forEach(order => {
+                const paymentsForOrder = allPayments.filter(p => p.data.orderId === order.id);
+                const totalPaidForOrder = (parseFloat(order.data.receivedPayment) || 0) + paymentsForOrder.reduce((sum, p) => sum + parseFloat(p.data.amount), 0);
+                const balanceDue = (parseFloat(order.data.totalCharges) || 0) - totalPaidForOrder;
+
+                totalChargesSum += parseFloat(order.data.totalCharges) || 0;
+                totalPaidSum += totalPaidForOrder;
+                totalDueSum += balanceDue;
+
+                const statusClass = order.data.isComplete === 'Completed' ? 'text-green-600' : 'text-red-600';
+                html += `<tr>
+                            <td><i class="fas fa-plus cursor-pointer expand-btn" onclick="toggleOrderDetails(this, '${order.id}')"></i></td>
+                            <td>${order.id.slice(0, 6)}...</td>
+                            <td>${order.data.customerName}</td>
+                            <td>${order.data.customerMobile}</td>
+                            <td>${order.data.deliveryDate}</td>
+                            <td>₹${(parseFloat(order.data.totalCharges) || 0).toFixed(2)}</td>
+                            <td>₹${totalPaidForOrder.toFixed(2)}</td>
+                            <td><span class="${balanceDue > 0 ? 'text-red-600' : 'text-green-600'}">₹${balanceDue.toFixed(2)}</span></td>
+                            <td class="${statusClass}">${order.data.isComplete}</td>
+                            <td>
+                                <button onclick="editOrder('${order.id}')" class="text-blue-500 hover:underline mx-1"><i class="fas fa-edit"></i></button>
+                                <button onclick="deleteOrder('${order.id}')" class="text-red-500 hover:underline mx-1"><i class="fas fa-trash-alt"></i></button>
+                                <button onclick="recordPaymentForOrder('${order.id}')" class="text-green-500 hover:underline mx-1"><i class="fas fa-plus"></i> Pay</button>
+                            </td>
+                         </tr>
+                         <tr id="details-${order.id}" class="inner-table" style="display:none;">
+                            <td colspan="10"></td>
+                         </tr>`;
+            });
+            html += `</tbody><tfoot>
+                        <tr class="font-bold bg-gray-200">
+                            <td colspan="5">Grand Total</td>
+                            <td>₹${totalChargesSum.toFixed(2)}</td>
+                            <td>₹${totalPaidSum.toFixed(2)}</td>
+                            <td>₹${totalDueSum.toFixed(2)}</td>
+                            <td colspan="2"></td>
+                        </tr>
+                    </tfoot></table>`;
+            container.innerHTML = html;
+        }
+
+        async function toggleOrderDetails(btn, id) {
+            const row = document.getElementById(`details-${id}`);
+            if (row.style.display === 'none') {
+                btn.classList.replace('fa-plus', 'fa-minus');
+                const orderDoc = await db.collection('Bookings').doc(id).get();
+                const order = orderDoc.data();
+                row.style.display = 'table-row';
+                row.querySelector('td').innerHTML = renderOrderItems(order);
+            } else {
+                btn.classList.replace('fa-minus', 'fa-plus');
+                row.style.display = 'none';
+                row.querySelector('td').innerHTML = '';
+            }
+        }
+
+        function renderOrderItems(order) {
+            let html = `
+                <div class="p-4 bg-white rounded-lg">
+                    <p class="font-bold">Items:</p>
+                    <ul class="list-disc list-inside">
+                        ${order.details.map(item => `<li>${item.item}: ₹${item.amount}</li>`).join('')}
+                    </ul>
+                    <p class="font-bold mt-2">Description:</p>
+                    <p>${order.description || 'N/A'}</p>
+                    <p class="font-bold mt-2">Measurements:</p>
+                    <p>${order.measurements || 'N/A'}</p>
+                </div>
+            `;
+            return html;
+        }
+
+        function filterOrders() {
+            const searchTerm = document.getElementById('order-search').value.toLowerCase();
+            const filteredOrders = allOrders.filter(order =>
+                order.data.customerName.toLowerCase().includes(searchTerm) ||
+                order.data.customerMobile.toLowerCase().includes(searchTerm)
+            );
+            displayOrders(filteredOrders);
+        }
+
+        async function editOrder(id) {
+            const orderDoc = await db.collection('Bookings').doc(id).get();
+            const order = orderDoc.data();
+            
+            document.getElementById('edit-order-id').value = id;
+            document.getElementById('edit-customerName').value = order.customerName;
+            document.getElementById('edit-customerMobile').value = order.customerMobile;
+            document.getElementById('edit-customerAddress').value = order.customerAddress;
+            document.getElementById('edit-deliveryDate').value = order.deliveryDate;
+            document.getElementById('edit-description').value = order.description;
+            document.getElementById('edit-measurements').value = order.measurements || '';
+            document.getElementById('edit-totalCharges').value = order.totalCharges;
+            document.getElementById('edit-isComplete').value = order.isComplete;
+            
+            const itemsContainer = document.getElementById('edit-items-container');
+            itemsContainer.innerHTML = '';
+            order.details.forEach(item => {
+                const newItem = document.createElement('div');
+                newItem.className = 'item flex gap-2 mt-2';
+                newItem.innerHTML = `
+                    <input type="text" class="item-name" placeholder="Item Name" value="${item.item}" required>
+                    <input type="number" class="item-amount" placeholder="Amount" step="0.01" value="${item.amount}" required>
+                    <button type="button" class="remove-item-btn bg-red-500 text-white px-2 rounded-md"><i class="fas fa-minus"></i></button>
+                `;
+                itemsContainer.appendChild(newItem);
+                newItem.querySelector('.remove-item-btn').addEventListener('click', () => newItem.remove());
+            });
+
+            document.getElementById('edit-add-item-btn').onclick = () => {
+                const newItem = document.createElement('div');
+                newItem.className = 'item flex gap-2 mt-2';
+                newItem.innerHTML = `<input type="text" class="item-name" placeholder="Item Name" required>
+                                     <input type="number" class="item-amount" placeholder="Amount" step="0.01" required>
+                                     <button type="button" class="remove-item-btn bg-red-500 text-white px-2 rounded-md"><i class="fas fa-minus"></i></button>`;
+                itemsContainer.appendChild(newItem);
+                newItem.querySelector('.remove-item-btn').addEventListener('click', () => newItem.remove());
+            };
+
+            document.getElementById('edit-modal').style.display = 'flex';
+        }
+        
+        document.getElementById('edit-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const orderId = document.getElementById('edit-order-id').value;
+            
+            const updatedItems = [];
+            document.querySelectorAll('#edit-items-container .item').forEach(itemDiv => {
+                const name = itemDiv.querySelector('.item-name').value;
+                const amount = itemDiv.querySelector('.item-amount').value;
+                if (name && amount) {
+                    updatedItems.push({ item: name, amount: parseFloat(amount) });
+                }
+            });
+
+            const updatedBooking = {
+                customerName: form.elements['edit-customerName'].value,
+                customerMobile: form.elements['edit-customerMobile'].value,
+                customerAddress: form.elements['edit-customerAddress'].value,
+                details: updatedItems,
+                deliveryDate: form.elements['edit-deliveryDate'].value,
+                totalCharges: parseFloat(form.elements['edit-totalCharges'].value),
+                isComplete: form.elements['edit-isComplete'].value,
+                description: form.elements['edit-description'].value,
+                measurements: form.elements['edit-measurements'].value
+            };
+
+            try {
+                await db.collection('Bookings').doc(orderId).update(updatedBooking);
+                alert("Order updated successfully!");
+                closeModal('edit-modal');
+                renderOrdersTable();
+            } catch (error) {
+                alert("Error updating order: " + error.message);
+            }
+        });
+
+        async function deleteOrder(id) {
+            if (confirm("Are you sure you want to delete this order?")) {
+                try {
+                    await db.collection('Bookings').doc(id).delete();
+                    alert("Order deleted successfully!");
+                    renderOrdersTable();
+                } catch (error) {
+                    alert("Error deleting order: " + error.message);
+                }
+            }
+        }
+
+        function renderBookingForm() {
+            const form = document.getElementById('booking-form');
+            form.reset();
+            document.getElementById('items-container').innerHTML = `<div class="item flex gap-2">
+                                <input type="text" class="item-name" placeholder="Item Name" required>
+                                <input type="number" class="item-amount" placeholder="Amount" step="0.01" required>
+                                <button type="button" class="remove-item-btn bg-red-500 text-white px-2 rounded-md"><i class="fas fa-minus"></i></button>
+                            </div>`;
+            document.getElementById('booking-status').textContent = '';
+        }
+
+        document.getElementById('booking-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const statusDiv = document.getElementById('booking-status');
+            statusDiv.textContent = 'Saving...';
+            
+            const items = [];
+            document.querySelectorAll('.item').forEach(itemDiv => {
+                const name = itemDiv.querySelector('.item-name').value;
+                const amount = itemDiv.querySelector('.item-amount').value;
+                if (name && amount) {
+                    items.push({ item: name, amount: parseFloat(amount) });
+                }
+            });
+
+            const newBooking = {
+                customerName: form.elements['customerName'].value,
+                customerMobile: form.elements['customerMobile'].value,
+                customerAddress: form.elements['customerAddress'].value,
+                details: items,
+                deliveryDate: form.elements['deliveryDate'].value,
+                totalCharges: parseFloat(form.elements['totalCharges'].value),
+                receivedPayment: parseFloat(form.elements['receivedPayment'].value),
+                bookingDate: new Date().toISOString().slice(0, 10),
+                isComplete: 'Pending',
+                description: form.elements['description'].value,
+                measurements: form.elements['measurements'].value
+            };
+
+            try {
+                await db.collection('Bookings').add(newBooking);
+                statusDiv.textContent = 'Booking created successfully!';
+                statusDiv.className = 'text-green-600';
+                form.reset();
+                renderBookingForm();
+            } catch (error) {
+                statusDiv.textContent = 'Error creating booking: ' + error.message;
+                statusDiv.className = 'text-red-600';
+            }
+        });
+
+        document.getElementById('add-item-btn').addEventListener('click', () => {
+            const itemsContainer = document.getElementById('items-container');
+            const newItem = document.createElement('div');
+            newItem.className = 'item flex gap-2 mt-2';
+            newItem.innerHTML = `
+                <input type="text" class="item-name" placeholder="Item Name" required>
+                <input type="number" class="item-amount" placeholder="Amount" step="0.01" required>
+                <button type="button" class="remove-item-btn bg-red-500 text-white px-2 rounded-md"><i class="fas fa-minus"></i></button>
+            `;
+            itemsContainer.appendChild(newItem);
+            newItem.querySelector('.remove-item-btn').addEventListener('click', () => {
+                newItem.remove();
+            });
+        });
+
+        async function renderPayments() {
+            const container = document.getElementById('payments-table-container');
+            container.innerHTML = `<p class="text-center text-gray-500">Loading payments...</p>`;
+            try {
+                allPayments = await fetchData('Payments');
+                if (allPayments.length === 0) {
+                    container.innerHTML = `<p class="text-center text-gray-500">No payments recorded.</p>`;
+                    return;
+                }
+                let totalAmountSum = 0;
+                let html = `<table class="min-w-full">
+                                <thead>
+                                    <tr>
+                                        <th>Transaction ID</th>
+                                        <th>Order ID</th>
+                                        <th>Amount</th>
+                                        <th>Date</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>`;
+                allPayments.forEach(payment => {
+                    totalAmountSum += parseFloat(payment.data.amount) || 0;
+                    html += `<tr>
+                                <td>${payment.id.slice(0, 6)}...</td>
+                                <td>${payment.data.orderId.slice(0, 6)}...</td>
+                                <td>₹${(parseFloat(payment.data.amount) || 0).toFixed(2)}</td>
+                                <td>${payment.data.date}</td>
+                                <td>
+                                    <button onclick="deletePayment('${payment.id}')" class="text-red-500 hover:underline mx-1"><i class="fas fa-trash-alt"></i></button>
+                                </td>
+                            </tr>`;
+                });
+                html += `</tbody><tfoot>
+                            <tr class="font-bold bg-gray-200">
+                                <td colspan="2">Grand Total</td>
+                                <td>₹${totalAmountSum.toFixed(2)}</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot></table>`;
+                container.innerHTML = html;
+            } catch (error) {
+                container.innerHTML = `<p class="text-red-600 text-center">Error loading payments.</p>`;
+                console.error("Error fetching payments: ", error);
+            }
+        }
+        
+        async function deletePayment(id) {
+            if (confirm("Are you sure you want to delete this payment record?")) {
+                try {
+                    await db.collection('Payments').doc(id).delete();
+                    alert("Payment deleted successfully!");
+                    renderPayments();
+                } catch (error) {
+                    alert("Error deleting payment: " + error.message);
+                }
+            }
+        }
+
+        async function recordPaymentForOrder(orderId) {
+            const orderDoc = await db.collection('Bookings').doc(orderId).get();
+            const order = orderDoc.data();
+            const orderPayments = allPayments.filter(p => p.data.orderId === orderId);
+            const totalPaid = (parseFloat(order.receivedPayment) || 0) + orderPayments.reduce((sum, p) => sum + parseFloat(p.data.amount), 0);
+            const dueAmount = (parseFloat(order.totalCharges) || 0) - totalPaid;
+
+            document.getElementById('record-order-id').value = orderId;
+            document.getElementById('record-order-display-id').textContent = orderId.slice(0, 6) + '...';
+            document.getElementById('record-due-amount').textContent = `₹${dueAmount.toFixed(2)}`;
+            document.getElementById('record-payment-modal').style.display = 'flex';
+        }
+
+        document.getElementById('record-payment-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const orderId = document.getElementById('record-order-id').value;
+            const amount = parseFloat(form.elements['record-payment-amount'].value);
+            
+            const newPayment = {
+                orderId: orderId,
+                amount: amount,
+                date: new Date().toISOString().slice(0, 10)
+            };
+
+            try {
+                const orderDoc = await db.collection('Bookings').doc(newPayment.orderId).get();
+                if (!orderDoc.exists) {
+                    throw new Error("Order ID not found.");
+                }
+
+                await db.collection('Payments').add(newPayment);
+                alert("Payment recorded successfully!");
+                closeModal('record-payment-modal');
+                renderOrdersTable();
+                renderPayments();
+            } catch (error) {
+                alert("Error recording payment: " + error.message);
+            }
+        });
+
+        document.getElementById('payment-form').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const form = e.target;
+            const statusDiv = document.getElementById('payment-status');
+            statusDiv.textContent = 'Recording...';
+            
+            const newPayment = {
+                orderId: form.elements['payment-booking-id'].value,
+                amount: parseFloat(form.elements['payment-amount'].value),
+                date: new Date().toISOString().slice(0, 10)
+            };
+
+            try {
+                const orderDoc = await db.collection('Bookings').doc(newPayment.orderId).get();
+                if (!orderDoc.exists) {
+                    throw new Error("Order ID not found.");
+                }
+
+                await db.collection('Payments').add(newPayment);
+                statusDiv.textContent = 'Payment recorded successfully!';
+                statusDiv.className = 'text-green-600';
+                form.reset();
+                renderPayments();
+            } catch (error) {
+                statusDiv.textContent = 'Error recording payment: ' + error.message;
+                statusDiv.className = 'text-red-600';
+            }
+        });
+
+        async function renderCustomerProfiles() {
+            const container = document.getElementById('customer-profiles-container');
+            container.innerHTML = `<p class="text-center text-gray-500">Loading customers...</p>`;
+            try {
+                const orders = await fetchData('Bookings');
+                const uniqueCustomers = [...new Map(orders.map(item => [item.data.customerMobile, item])).values()];
+                allCustomers = uniqueCustomers;
+                displayCustomers(allCustomers);
+            } catch (error) {
+                container.innerHTML = `<p class="text-red-600 text-center">Error loading customers.</p>`;
+                console.error("Error fetching customers: ", error);
+            }
+        }
+        
+        function displayCustomers(customers) {
+            const container = document.getElementById('customer-profiles-container');
+            if (customers.length === 0) {
+                container.innerHTML = `<p class="text-center text-gray-500">No customers found.</p>`;
+                return;
+            }
+            let html = `<table class="min-w-full">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Mobile</th>
+                                    <th>Orders</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>`;
+            customers.forEach(customer => {
+                const orderCount = allOrders.filter(o => o.data.customerMobile === customer.data.customerMobile).length;
+                html += `<tr>
+                            <td>${customer.data.customerName}</td>
+                            <td>${customer.data.customerMobile}</td>
+                            <td>${orderCount}</td>
+                            <td><button onclick="viewCustomerLedger('${customer.data.customerMobile}')" class="text-blue-500 hover:underline">View Ledger</button></td>
+                         </tr>`;
+            });
+            html += `</tbody></table>`;
+            container.innerHTML = html;
+        }
+        
+        function filterCustomers() {
+            const searchTerm = document.getElementById('customer-search').value.toLowerCase();
+            const filteredCustomers = allCustomers.filter(customer =>
+                customer.data.customerName.toLowerCase().includes(searchTerm) ||
+                customer.data.customerMobile.toLowerCase().includes(searchTerm)
+            );
+            displayCustomers(filteredCustomers);
+        }
+
+        async function viewCustomerLedger(mobile) {
+            const customerOrders = allOrders.filter(o => o.data.customerMobile === mobile);
+            const customerName = customerOrders[0].data.customerName;
+            
+            document.getElementById('ledger-customer-name').textContent = customerName;
+            document.getElementById('ledger-customer-mobile').textContent = mobile;
+
+            let html = ``;
+            let totalBalanceDue = 0;
+            
+            customerOrders.forEach(order => {
+                const paymentsForOrder = allPayments.filter(p => p.data.orderId === order.id);
+                const totalPaidForOrder = (parseFloat(order.data.receivedPayment) || 0) + paymentsForOrder.reduce((sum, p) => sum + parseFloat(p.data.amount), 0);
+                const balance = (parseFloat(order.data.totalCharges) || 0) - totalPaidForOrder;
+                totalBalanceDue += balance;
+
+                html += `<div class="border p-4 mb-4 rounded-lg bg-gray-50">
+                            <p class="font-bold">Order ID: ${order.id.slice(0, 6)}... (on ${order.data.bookingDate})</p>
+                            <p><strong>Status:</strong> ${order.data.isComplete}</p>
+                            <p><strong>Total Charges:</strong> ₹${(parseFloat(order.data.totalCharges) || 0).toFixed(2)}</p>
+                            <p><strong>Total Paid:</strong> ₹${totalPaidForOrder.toFixed(2)}</p>
+                            <p><strong>Balance Due:</strong> <span class="text-red-600">₹${balance.toFixed(2)}</span></p>
+                            <div class="mt-2 text-sm text-gray-700">
+                                <p class="font-bold">Payments History:</p>
+                                ${paymentsForOrder.map(p => `<span>- ₹${(parseFloat(p.data.amount) || 0).toFixed(2)} on ${p.data.date}</span>`).join('<br>') || 'No payments recorded.'}
+                            </div>
+                        </div>`;
+            });
+
+            html += `<h3 class="font-bold text-lg mt-4">Total Balance Due: <span class="text-red-600">₹${totalBalanceDue.toFixed(2)}</span></h3>`;
+
+            document.getElementById('ledger-content-container').innerHTML = html;
+            document.getElementById('ledger-modal').style.display = 'flex';
+        }
+
+        async function renderMessages() {
+            const container = document.getElementById('messages-container');
+            container.innerHTML = '<p class="text-center text-gray-500">Loading messages...</p>';
+            try {
+                const messages = await fetchData('Messages');
+                if (messages.length === 0) {
+                    container.innerHTML = '<p class="text-center text-gray-500">No new messages.</p>';
+                    return;
+                }
+                let html = `<ul class="space-y-4">`;
+                messages.forEach(msg => {
+                    html += `<li class="p-4 border rounded-lg bg-gray-50">
+                                <p class="font-bold">From: ${msg.data.name} (${msg.data.mobile})</p>
+                                <p class="text-sm text-gray-500">${new Date(msg.data.timestamp).toLocaleString()}</p>
+                                <p class="mt-2">${msg.data.content}</p>
+                                <button onclick="markMessageAsRead('${msg.id}')" class="text-blue-500 text-sm mt-2">Mark as Read</button>
+                             </li>`;
+                });
+                html += `</ul>`;
+                container.innerHTML = html;
+            } catch (e) {
+                container.innerHTML = '<p class="text-red-600 text-center">Error loading messages.</p>';
+                console.error('Messages Error:', e);
+            }
+        }
+
+        async function markMessageAsRead(id) {
+            if (confirm("Are you sure you want to mark this message as read?")) {
+                await db.collection('Messages').doc(id).delete();
+                renderMessages();
+            }
+        }
+
+        async function renderAppointments() {
+            const container = document.getElementById('appointments-container');
+            container.innerHTML = '<p class="text-center text-gray-500">Loading appointments...</p>';
+            try {
+                const appointments = await fetchData('Appointments');
+                if (appointments.length === 0) {
+                    container.innerHTML = '<p class="text-center text-gray-500">No new appointments.</p>';
+                    return;
+                }
+                let html = `<ul class="space-y-4">`;
+                appointments.forEach(appt => {
+                    html += `<li class="p-4 border rounded-lg bg-gray-50">
+                                <p class="font-bold">Appointment from: ${appt.data.name} (${appt.data.mobile})</p>
+                                <p><strong>Date:</strong> ${appt.data.date} at ${appt.data.time}</p>
+                                <p class="text-sm text-gray-500">Notes: ${appt.data.notes}</p>
+                                <button onclick="markAppointmentAsCompleted('${appt.id}')" class="text-blue-500 text-sm mt-2">Mark as Complete</button>
+                             </li>`;
+                });
+                html += `</ul>`;
+                container.innerHTML = html;
+            } catch (e) {
+                container.innerHTML = '<p class="text-red-600 text-center">Error loading appointments.</p>';
+                console.error('Appointments Error:', e);
+            }
+        }
+
+        async function markAppointmentAsCompleted(id) {
+            if (confirm("Are you sure you want to mark this appointment as completed?")) {
+                await db.collection('Appointments').doc(id).delete();
+                renderAppointments();
+            }
+        }
+
+        // Initial load
+        window.onload = () => {
+            renderDashboard();
+        };
+    </script>
+
+<script src="./script.js"></script></body></html>
